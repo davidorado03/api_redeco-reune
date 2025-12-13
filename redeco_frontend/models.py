@@ -62,3 +62,124 @@ class Cliente(models.Model):
         # Validar formato de CP (5 dígitos)
         if self.codigo_postal and (len(self.codigo_postal) != 5 or not self.codigo_postal.isdigit()):
             raise ValidationError('El código postal debe tener 5 dígitos.')
+
+
+class Estado(models.Model):
+    """Catálogo de estados de la república mexicana."""
+    clave_edo = models.IntegerField(primary_key=True, verbose_name='Clave del Estado')
+    estado = models.CharField(max_length=100, verbose_name='Nombre del Estado')
+    
+    class Meta:
+        verbose_name = 'Estado'
+        verbose_name_plural = 'Estados'
+        ordering = ['estado']
+    
+    def __str__(self):
+        return self.estado
+
+
+class MedioRecepcion(models.Model):
+    """Catálogo de medios de recepción (REDECO/REUNE)."""
+    medio_id = models.IntegerField(primary_key=True, verbose_name='ID del Medio')
+    medio_dsc = models.CharField(max_length=255, verbose_name='Descripción')
+    
+    class Meta:
+        verbose_name = 'Medio de Recepción'
+        verbose_name_plural = 'Medios de Recepción'
+        ordering = ['medio_id']
+    
+    def __str__(self):
+        return self.medio_dsc
+
+
+class NivelAtencion(models.Model):
+    """Catálogo de niveles de atención (REUNE)."""
+    nivel_id = models.IntegerField(primary_key=True, verbose_name='ID del Nivel')
+    nivel_dsc = models.CharField(max_length=255, verbose_name='Descripción')
+    
+    class Meta:
+        verbose_name = 'Nivel de Atención'
+        verbose_name_plural = 'Niveles de Atención'
+        ordering = ['nivel_id']
+    
+    def __str__(self):
+        return self.nivel_dsc
+
+
+class Producto(models.Model):
+    """Catálogo de productos (REUNE)."""
+    producto_id = models.CharField(max_length=12, primary_key=True, verbose_name='Código del Producto')
+    producto_dsc = models.CharField(max_length=500, verbose_name='Descripción')
+    
+    class Meta:
+        verbose_name = 'Producto'
+        verbose_name_plural = 'Productos'
+        ordering = ['producto_id']
+    
+    def __str__(self):
+        return f"{self.producto_id} - {self.producto_dsc}"
+
+
+class Causa(models.Model):
+    """Catálogo de causas (REUNE)."""
+    causa_id = models.CharField(max_length=4, primary_key=True, verbose_name='Código de la Causa')
+    causa_dsc = models.CharField(max_length=500, verbose_name='Descripción')
+    
+    class Meta:
+        verbose_name = 'Causa'
+        verbose_name_plural = 'Causas'
+        ordering = ['causa_id']
+    
+    def __str__(self):
+        return f"{self.causa_id} - {self.causa_dsc}"
+
+
+class CodigoPostal(models.Model):
+    """Catálogo de códigos postales (SEPOMEX)."""
+    cp = models.CharField(max_length=5, verbose_name='Código Postal')
+    estado = models.ForeignKey(Estado, on_delete=models.CASCADE, verbose_name='Estado')
+    municipio_id = models.IntegerField(verbose_name='Municipio ID', null=True, blank=True)
+    municipio_nombre = models.CharField(max_length=100, verbose_name='Municipio', blank=True)
+    
+    class Meta:
+        verbose_name = 'Código Postal'
+        verbose_name_plural = 'Códigos Postales'
+        ordering = ['cp']
+        unique_together = ['cp', 'estado']
+    
+    def __str__(self):
+        return f"{self.cp} - {self.estado.estado}"
+
+
+class Municipio(models.Model):
+    """Catálogo de municipios (SEPOMEX)."""
+    municipio_id = models.IntegerField(verbose_name='Municipio ID')
+    municipio_nombre = models.CharField(max_length=100, verbose_name='Municipio')
+    estado = models.ForeignKey(Estado, on_delete=models.CASCADE, verbose_name='Estado')
+    cp = models.CharField(max_length=5, verbose_name='Código Postal', blank=True)
+    
+    class Meta:
+        verbose_name = 'Municipio'
+        verbose_name_plural = 'Municipios'
+        ordering = ['estado', 'municipio_nombre']
+        unique_together = ['municipio_id', 'estado']
+    
+    def __str__(self):
+        return f"{self.municipio_nombre} - {self.estado.estado}"
+
+
+class Colonia(models.Model):
+    """Catálogo de colonias (SEPOMEX)."""
+    colonia_id = models.IntegerField(verbose_name='Colonia ID')
+    colonia_nombre = models.CharField(max_length=100, verbose_name='Colonia')
+    cp = models.CharField(max_length=5, verbose_name='Código Postal')
+    municipio = models.ForeignKey(Municipio, on_delete=models.CASCADE, verbose_name='Municipio', null=True, blank=True)
+    
+    class Meta:
+        verbose_name = 'Colonia'
+        verbose_name_plural = 'Colonias'
+        ordering = ['cp', 'colonia_nombre']
+        unique_together = ['colonia_id', 'cp']
+    
+    def __str__(self):
+        return f"{self.colonia_nombre} - CP {self.cp}"
