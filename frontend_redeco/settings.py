@@ -71,14 +71,10 @@ DATABASES = {
     )
 }
 
-# Session configuration - use cache/memory instead of database
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'redeco-cache',
-    }
-}
+# Session configuration - use database for persistence
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_AGE = 86400  # 24 hours
+SESSION_SAVE_EVERY_REQUEST = True  # Save session on every request
 
 # Internationalization
 LANGUAGE_CODE = 'es-mx'

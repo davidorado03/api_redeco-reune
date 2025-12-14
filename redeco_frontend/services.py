@@ -497,3 +497,64 @@ def create_queja(token: str, payload, timeout: int = 20) -> dict:
                 raise RedeCoAPIError(f"API REDECO retornó error {resp.status_code}: {data}")
         else:
             raise RedeCoAPIError(f"API REDECO retornó error {resp.status_code}: {resp.text[:200]}")
+
+
+def send_reune_consulta(token: str, payload, timeout: int = 20) -> dict:
+    """POST a REUNE endpoint para enviar consultas.
+
+    Args:
+        token: JWT token string to use in Authorization header.
+        payload: dict with the consulta data in REUNE format.
+        timeout: seconds for request timeout.
+
+    Returns:
+        dict: parsed JSON response from REUNE API.
+
+    Raises:
+        RedeCoAPIError on network/API errors.
+    """
+    base = getattr(settings, 'REDECO_API_BASE', 'https://api.condusef.gob.mx')
+    url = f"{base.rstrip('/')}/reune/consultas"
+
+    headers = {
+        'Authorization': token,
+        'Content-Type': 'application/json',
+    }
+
+    try:
+        resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+    except requests.Timeout:
+        raise RedeCoAPIError("Timeout al conectar con la API REUNE. Por favor intenta nuevamente más tarde.")
+    except requests.ConnectionError:
+        raise RedeCoAPIError(f"Error de conexión con la API REUNE. URL intentada: {url}")
+    except requests.RequestException as exc:
+        raise RedeCoAPIError(f"Error al conectar con la API REUNE: {exc}") from exc
+
+    # Siempre intentar parsear JSON primero
+    try:
+        data = resp.json()
+    except Exception:
+        data = None
+
+    if resp.status_code in (200, 201):
+        if data:
+            return data
+        return {'status': 'ok', 'code': resp.status_code, 'text': resp.text}
+
+    # Handle common errors
+    if resp.status_code == 401:
+        raise RedeCoAPIError(f"Error 401 Unauthorized: token inválido o expirado. Respuesta: {data or resp.text[:200]}")
+    if resp.status_code == 403:
+        raise RedeCoAPIError(f"Error 403 Forbidden: no tienes permisos. Respuesta: {data or resp.text[:200]}")
+    if resp.status_code >= 400:
+        if data:
+            msg = None
+            if isinstance(data, dict):
+                msg = data.get('message') or data.get('msg') or data.get('detail') or data.get('error')
+            
+            if msg:
+                raise RedeCoAPIError(f"{msg} | Respuesta completa: {data}")
+            else:
+                raise RedeCoAPIError(f"API REUNE retornó error {resp.status_code}: {data}")
+        else:
+            raise RedeCoAPIError(f"API REUNE retornó error {resp.status_code}: {resp.text[:200]}")

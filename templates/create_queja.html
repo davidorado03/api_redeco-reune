@@ -1,6 +1,20 @@
 {% extends 'base.html' %}
 
 {% block content %}
+<style>
+	/* Limitar el ancho del select de causas para evitar desbordamiento */
+	#causas_select {
+		width: 100%;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	
+	/* Contenedor para limitar el ancho del select */
+	.select-wrapper {
+		max-width: 100%;
+		overflow: hidden;
+	}
+</style>
 <div class="row">
 	<div class="col-md-10 offset-md-1">
 		<div class="card shadow-sm mt-4">
@@ -29,74 +43,67 @@
 					</div>
 
 					<div class="row">
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Mes a informar</label>
-							<input type="hidden" name="no_trim" value="{{ current_month }}" />
-							<input type="text" class="form-control" value="{{ current_month }} - {% if current_month == 1 %}Enero{% elif current_month == 2 %}Febrero{% elif current_month == 3 %}Marzo{% elif current_month == 4 %}Abril{% elif current_month == 5 %}Mayo{% elif current_month == 6 %}Junio{% elif current_month == 7 %}Julio{% elif current_month == 8 %}Agosto{% elif current_month == 9 %}Septiembre{% elif current_month == 10 %}Octubre{% elif current_month == 11 %}Noviembre{% elif current_month == 12 %}Diciembre{% endif %}" readonly />
-							<small class="form-text text-muted">Calculado automáticamente</small>
-						</div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Trimestre a informar</label>
+                            <input type="hidden" name="no_trim" value="{{ current_trimester }}" />
+                            <input type="text" class="form-control" value="Trimestre {{ current_trimester }} ({{ current_month }} - {% if current_month == 1 %}Enero{% elif current_month == 2 %}Febrero{% elif current_month == 3 %}Marzo{% elif current_month == 4 %}Abril{% elif current_month == 5 %}Mayo{% elif current_month == 6 %}Junio{% elif current_month == 7 %}Julio{% elif current_month == 8 %}Agosto{% elif current_month == 9 %}Septiembre{% elif current_month == 10 %}Octubre{% elif current_month == 11 %}Noviembre{% elif current_month == 12 %}Diciembre{% endif %})" readonly />
+                            <small class="form-text text-muted">Automático según mes actual</small>
+                        </div>
 
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Número de quejas <span class="text-danger">*</span></label>
-							<input type="number" name="quejas_num" class="form-control" value="{{ form.quejas_num|default:'1' }}" min="1" required />
-							<small class="form-text text-muted">Por defecto: 1</small>
-						</div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Número <span class="text-danger">*</span></label>
+                            <input type="number" name="quejas_num" class="form-control" value="{{ form.quejas_num|default:'1' }}" min="1" required />
+                            <small class="form-text text-muted">Default: 1</small>
+                        </div>
 
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Folio <span class="text-danger">*</span></label>
-							<input name="folio" class="form-control" maxlength="50" value="{{ form.folio }}" required />
-							<small class="form-text text-muted">Máx. 50 caracteres</small>
-						</div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Fecha recepción <span class="text-danger">*</span></label>
+                            <input type="date" name="fecha_recepcion" class="form-control" value="{{ form.fecha_recepcion }}" required />
+                            <small class="form-text text-muted">Mes reportado</small>
+                        </div>
 
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Fecha de recepción <span class="text-danger">*</span></label>
-							<input type="date" name="fecha_recepcion" class="form-control" value="{{ form.fecha_recepcion }}" required />
-							<small class="form-text text-muted">Del mes reportado</small>
-						</div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">PORI <span class="text-danger">*</span></label>
+                            <select name="pori" class="form-control" required>
+                                <option value="">-- --</option>
+                                <option value="SI">SI</option>
+                                <option value="NO">NO</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Estado <span class="text-danger">*</span></label>
+                            <select name="estatus" class="form-control" required>
+                                <option value="">-- --</option>
+                                <option value="1">Pendiente</option>
+                                <option value="2">Concluido</option>
+                            </select>
 					</div>
 
 					<div class="row">
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Medio de recepción <span class="text-danger">*</span></label>
-							<select name="medio_id" class="form-control" required>
-								<option value="">-- Seleccione --</option>
-								{% for m in medios %}
-								<option value="{{ m.medioId }}">{{ m.medioDsc }}</option>
-								{% endfor %}
-							</select>
-						</div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Medio de recepción <span class="text-danger">*</span></label>
+                            <select name="medio_id" class="form-control" required>
+                                <option value="">-- Seleccione --</option>
+                                {% for m in medios %}
+                                <option value="{{ m.medioId }}">{{ m.medioDsc }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Nivel de atención <span class="text-danger">*</span></label>
-							<select name="nivel_id" class="form-control" required>
-								<option value="">-- Seleccione --</option>
-								{% for n in niveles %}
-								<option value="{{ n.nivelDeAtencionId }}">{{ n.nivelDeAtencionDsc }}</option>
-								{% endfor %}
-							</select>
-						</div>
-
-						<div class="col-md-3 mb-3">
-							<label class="form-label">PORI <span class="text-danger">*</span></label>
-							<select name="pori" class="form-control" required>
-								<option value="">-- Seleccione --</option>
-								<option value="SI">SI</option>
-								<option value="NO">NO</option>
-							</select>
-						</div>
-
-						<div class="col-md-3 mb-3">
-							<label class="form-label">Estado de queja <span class="text-danger">*</span></label>
-							<select name="estatus" class="form-control" required>
-								<option value="">-- Seleccione --</option>
-								<option value="1">1 - Pendiente</option>
-								<option value="2">2 - Concluido</option>
-							</select>
-						</div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nivel de atención <span class="text-danger">*</span></label>
+                            <select name="nivel_id" class="form-control" required>
+                                <option value="">-- Seleccione --</option>
+                                {% for n in niveles %}
+                                <option value="{{ n.nivelDeAtencionId }}">{{ n.nivelDeAtencionDsc }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 					</div>
 
 					<div class="row">
-						<div class="col-md-6 mb-3">
+						<div class="col-12 mb-3">
 							<label class="form-label">Producto <span class="text-danger">*</span></label>
 							<select id="producto_select" name="producto" class="form-control" required>
 								<option value="">-- Seleccione --</option>
@@ -110,12 +117,16 @@
 							</select>
 							<small class="form-text text-muted">Del catálogo protegido</small>
 						</div>
+					</div>
 
-						<div class="col-md-6 mb-3">
+					<div class="row">
+						<div class="col-12 mb-3">
 							<label class="form-label">Causa <span class="text-danger">*</span></label>
+						<div class="select-wrapper">
 							<select id="causas_select" name="causas_id" class="form-control" required>
 								<option value="">-- Seleccione un producto primero --</option>
 							</select>
+						</div>
 							<small class="form-text text-muted">Se carga según el producto</small>
 						</div>
 					</div>
@@ -316,9 +327,20 @@
 					</div>
 
 					<div class="d-flex gap-2 mt-3">
-						<button class="btn btn-primary" type="submit">Enviar Queja</button>
-						<a class="btn btn-secondary" href="{% url 'redeco_frontend:index' %}">Volver</a>
+						<button class="btn btn-primary" type="submit" name="action" value="save_and_send">
+							<i class="bi bi-send"></i> Guardar y Enviar
+						</button>
+						<button class="btn btn-secondary" type="submit" name="action" value="save">
+							<i class="bi bi-save"></i> Solo Guardar
+						</button>
+						<a class="btn btn-outline-secondary" href="{% url 'redeco_frontend:quejas_list' %}">
+							<i class="bi bi-x-circle"></i> Cancelar
+						</a>
 					</div>
+					<small class="text-muted d-block mt-2">
+						<strong>Guardar y Enviar:</strong> Guarda la queja y la envía inmediatamente a REDECO.<br>
+						<strong>Solo Guardar:</strong> Guarda la queja sin enviarla. Podrás enviarla más tarde.
+					</small>
 				</form>
 
 				{% if payload_text %}

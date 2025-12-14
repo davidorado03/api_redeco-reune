@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+	<div class="col-md-10 offset-md-1">
+		<div class="card shadow-sm mt-4">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<h5 class="text-white"><i class="bi bi-file-text"></i> Detalle de Queja: {{ queja.folio }}</h5>
+				{% if queja.sent_to_api %}
+				<span class="badge bg-success">Enviada a API</span>
+				{% else %}
+				<span class="badge bg-warning">Pendiente</span>
+				{% endif %}
+			</div>
+			<div class="card-body">
+				<!-- Alerts for send actions -->
+				{% if send_success %}
+				<div class="alert alert-success alert-dismissible fade show" role="alert">
+					{{ send_success }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				{% endif %}
+				{% if send_error %}
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					{{ send_error }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				{% endif %}
+				
+				<!-- Información General -->
+				<div class="row mb-3">
+					<div class="col-12">
+						<h6 class="text-primary border-bottom pb-2"><i class="bi bi-info-circle"></i> Información General</h6>
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-md-4">
+						<strong>Folio:</strong><br>
+						<code>{{ queja.folio }}</code>
+					</div>
+					<div class="col-md-4">
+						<strong>Denominación:</strong><br>
+						{{ queja.quejas_denominacion }}
+					</div>
+					<div class="col-md-4">
+						<strong>Fecha de Creación:</strong><br>
+						{{ queja.created_at|date:"d/m/Y H:i" }}
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-md-3">
+						<strong>Mes:</strong> {{ queja.num_mes }}
+					</div>
+					<div class="col-md-3">
+						<strong>Trimestre:</strong> {{ queja.num_trimestre }}
+					</div>
+					<div class="col-md-3">
+						<strong>PORI:</strong> {{ queja.pori }}
+					</div>
+					<div class="col-md-3">
+						<strong>Número de Quejas:</strong> {{ queja.quejas_num }}
+					</div>
+				</div>
+
+				<!-- Catálogos -->
+				<div class="row mb-3">
+					<div class="col-12">
+						<h6 class="text-primary border-bottom pb-2"><i class="bi bi-tags"></i> Catálogos</h6>
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-md-6">
+						<strong>Medio de Recepción:</strong><br>
+						{{ medio.medio_dsc|default:queja.medio_id }}
+					</div>
+					<div class="col-md-6">
+						<strong>Nivel de Atención:</strong><br>
+						{{ nivel.nivel_dsc|default:queja.nivel_id }}
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-md-6">
+						<strong>Producto:</strong><br>
+						{{ producto.producto_dsc|default:queja.producto_id }}
+					</div>
+					<div class="col-md-6">
+						<strong>Causa:</strong><br>
+						{{ causa.causa_dsc|default:queja.causa_id }}
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-md-6">
+						<strong>Estado:</strong><br>
+						{{ estado.estado|default:queja.estados_id }}
+					</div>
+				</div>
+
+				<!-- Cliente -->
+				{% if queja.cliente %}
+				<div class="row mb-3">
+					<div class="col-12">
+						<h6 class="text-primary border-bottom pb-2"><i class="bi bi-person"></i> Cliente</h6>
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-md-6">
+						<strong>Nombre:</strong> {{ queja.cliente.nombre }}
+					</div>
+					<div class="col-md-6">
+						<strong>RFC:</strong> {{ queja.cliente.rfc }}
+					</div>
+				</div>
+				{% endif %}
+
+				<!-- Respuesta de la API -->
+				{% if api_response_data %}
+				<div class="row mb-3">
+					<div class="col-12">
+						<h6 class="text-primary border-bottom pb-2"><i class="bi bi-code-square"></i> Respuesta de la API</h6>
+					</div>
+				</div>
+				<div class="row mb-3">
+					<div class="col-12">
+						<pre class="bg-light p-3" style="max-height: 400px; overflow-y: auto;"><code>{{ api_response_data|pprint }}</code></pre>
+					</div>
+				</div>
+				{% endif %}
+
+				<!-- Acciones -->
+				<hr>
+				<div class="d-flex gap-2">
+					{% if not queja.sent_to_api %}
+					<form method="post" action="{% url 'redeco_frontend:queja_send_individual' folio=queja.folio %}" class="d-inline">
+						{% csrf_token %}
+						<button type="submit" class="btn btn-primary" onclick="return confirm('¿Desea enviar esta queja a REDECO?')">
+							<i class="bi bi-send"></i> Enviar a REDECO
+						</button>
+					</form>
+					{% endif %}
+					<a href="{% url 'redeco_frontend:quejas_list' %}" class="btn btn-secondary">
+						<i class="bi bi-arrow-left"></i> Volver a Lista de Quejas
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

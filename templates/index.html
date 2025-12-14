@@ -3,162 +3,311 @@
 {% block content %}
 <div class="container-fluid py-4">
   <div class="row mb-5">
-    <div class="col-lg-8 mx-auto">
+    <div class="col-lg-10 mx-auto">
       <!-- Header Section -->
-      <div class="mb-5">
-        <h1 class="display-5 fw-bold mb-2">REDECO Frontend</h1>
-        <p class="lead text-muted">Interfaz de gestión de catálogos y consultas REDECO</p>
+      <div class="mb-5 text-center">
+        <h1 class="display-4 fw-bold mb-2">REDECO Frontend</h1>
+        <p class="lead text-muted">Sistema de Gestión de Quejas y Consultas REDECO</p>
         <hr class="my-4">
         {% if login_msg %}
         <div class="alert alert-warning" role="alert">
           {{ login_msg }}
         </div>
         {% endif %}
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+        {% endif %}
+        {% if success %}
+        <div class="alert alert-success" role="alert">
+          {{ success }}
+        </div>
+        {% endif %}
       </div>
 
       <!-- Authentication Card -->
-        <div class="card shadow-sm mb-5">
-          <div class="card-header">
-            <h5 class="card-title">Sesión</h5>
+      {% if token %}
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-light">
+            <h5 class="card-title mb-0"><i class="bi bi-check-circle-fill text-success"></i> Sesión Activa</h5>
           </div>
           <div class="card-body">
-            <p class="card-text text-muted mb-3">Estás autenticado. Puedes acceder a los catálogos y al envío a REUNE.</p>
+            <p class="card-text text-muted mb-3">Estás autenticado y puedes acceder a todas las funcionalidades del sistema.</p>
+            <form method="post" action="{% url 'redeco_frontend:logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+              </button>
+            </form>
+          </div>
+        </div>
 
-            <div class="d-flex align-items-center gap-3">
-              <form method="post" action="{% url 'redeco_frontend:logout' %}">
+        <!-- Institution Configuration Card -->
+        <div class="card shadow-sm mb-4 border-primary">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0"><i class="bi bi-building"></i> Configuración de Institución</h5>
+          </div>
+          <div class="card-body">
+            {% if config %}
+              <div class="alert alert-info mb-3">
+                <strong><i class="bi bi-info-circle"></i> Configuración Actual:</strong><br>
+                <strong>Institución:</strong> {{ config.institucion_clave }}<br>
+                <strong>Sector:</strong> {{ config.sector }}
+              </div>
+            {% else %}
+              <div class="alert alert-warning mb-3">
+                <i class="bi bi-exclamation-triangle"></i> No hay configuración de institución. Configúrala para que se aplique automáticamente a todas las quejas.
+              </div>
+            {% endif %}
+            
+            <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#configForm">
+              <i class="bi bi-pencil"></i> {% if config %}Modificar{% else %}Configurar{% endif %} Institución
+            </button>
+            
+            <div class="collapse mt-3" id="configForm">
+              <form method="post">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-outline-danger">Cerrar sesión</button>
+                <input type="hidden" name="action" value="config">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Institución Clave *</label>
+                    <input type="text" name="institucion_clave" class="form-control" 
+                           value="{% if config %}{{ config.institucion_clave }}{% endif %}" 
+                           placeholder="Ej: Unión de Crédito Integral, S.A. de C.V." required>
+                    <small class="text-muted">Nombre completo de la institución</small>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Sector *</label>
+                    <input type="text" name="sector" class="form-control" 
+                           value="{% if config %}{{ config.sector }}{% endif %}" 
+                           placeholder="Ej: Uniones de crédito" required>
+                    <small class="text-muted">Sector al que pertenece</small>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-save"></i> Guardar Configuración
+                  </button>
+                </div>
               </form>
             </div>
           </div>
         </div>
-
-      <!-- Public Catalogs Section -->
-      <div class="card shadow-sm mb-5">
-        <div class="card-header">
-          <h5 class="card-title mb-0">Catálogos Públicos</h5>
-        </div>
-        <div class="card-body">
-          <p class="text-muted mb-4">Accede a estos catálogos sin necesidad de autenticación.</p>
-          
-          <!-- Two Column Grid for Public Catalogs -->
-          <div class="row g-3">
-            <div class="col-md-6">
-              <div class="list-group">
-                <a href="{% url 'redeco_frontend:catalogs_medios' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Medios de Recepción</div>
-                  <small class="text-muted">Catálogo de medios para reportar quejas</small>
-                </a>
-                <a href="{% url 'redeco_frontend:catalogs_niveles_atencion' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Niveles de Atención</div>
-                  <small class="text-muted">Catálogo de niveles de atención</small>
-                </a>
-                <a href="{% url 'redeco_frontend:catalogs_estados' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Estados</div>
-                  <small class="text-muted">Estados de la república mexicana</small>
-                </a>
+      {% else %}
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0"><i class="bi bi-key"></i> Generar Token de Acceso</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted mb-4">Ingresa tus credenciales para acceder a todas las funcionalidades.</p>
+            
+            <form method="post">
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Usuario</label>
+                  <input type="text" name="username" class="form-control" value="{{ example.username }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Contraseña</label>
+                  <input type="password" name="password" class="form-control" value="{{ example.password }}" required>
+                </div>
               </div>
-            </div>
-            <div class="col-md-6">
-              <div class="list-group">
-                <a href="{% url 'redeco_frontend:catalogs_codigos_postales' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Códigos Postales</div>
-                  <small class="text-muted">Búsqueda por estado</small>
-                </a>
-                <a href="{% url 'redeco_frontend:catalogs_municipios' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Municipios</div>
-                  <small class="text-muted">Búsqueda por estado y código postal</small>
-                </a>
-                <a href="{% url 'redeco_frontend:catalogs_colonias' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Colonias</div>
-                  <small class="text-muted">Búsqueda por código postal</small>
-                </a>
+              <div class="mt-3">
+                <button class="btn btn-primary" type="submit">
+                  <i class="bi bi-key"></i> Generar Token
+                </button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
-      </div>
+      {% endif %}
 
-      <!-- Protected Catalogs Section -->
+      <!-- Main Content - Only show if authenticated -->
       {% if token %}
-      <div class="card shadow-sm mb-5">
-        <div class="card-header">
-          <h5 class="card-title mb-0">Catálogos Protegidos</h5>
-        </div>
-        <div class="card-body">
-          <p class="text-muted mb-4">Catálogos disponibles con tu token actual.</p>
-          
-          <div class="row g-3">
-            <div class="col-md-6">
-              <div class="list-group">
-                <a href="{% url 'redeco_frontend:catalogs_productos' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Productos</div>
-                  <small class="text-muted">Catálogo de productos disponibles</small>
-                </a>
-              </div>
+      
+      <!-- Main Actions Section -->
+      <div class="row g-4 mb-4">
+        
+        <!-- Gestión de Quejas - Principal -->
+        <div class="col-lg-6">
+          <div class="card shadow h-100 border-0">
+            <div class="card-header bg-primary text-white">
+              <h5 class="card-title mb-0"><i class="bi bi-file-earmark-text"></i> Gestión de Quejas</h5>
             </div>
-            <div class="col-md-6">
-              <div class="list-group">
-                <a href="{% url 'redeco_frontend:catalogs_causas' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Causas de Quejas</div>
-                  <small class="text-muted">Catálogo de causas para reportar</small>
-                </a>
-                <a href="{% url 'redeco_frontend:create_queja' %}" class="list-group-item list-group-item-action">
-                  <div class="fw-bold">Crear Queja</div>
-                  <small class="text-muted">Formulario para generar una nueva queja</small>
+            <div class="card-body">
+              <p class="text-muted mb-3">Administra el ciclo completo de quejas: crear, visualizar y enviar a REDECO.</p>
+              <div class="d-grid gap-2">
+                <a href="{% url 'redeco_frontend:quejas_list' %}" class="btn btn-primary btn-lg">
+                  <i class="bi bi-list-ul"></i> Ir a Gestión de Quejas
                 </a>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Catálogo de Clientes Section -->
-      <div class="card shadow-sm mb-5 border-success">
-        <div class="card-header bg-success text-white">
-          <h5 class="card-title mb-0">Catálogo de Clientes</h5>
-        </div>
-        <div class="card-body">
-          <p class="text-muted mb-4">Gestiona el catálogo de clientes con datos geográficos.</p>
-          
-          <div class="list-group">
-            <a href="{% url 'redeco_frontend:clientes_list' %}" class="list-group-item list-group-item-action list-group-item-success">
-              <div class="fw-bold">Ver Catálogo de Clientes</div>
-              <small class="text-muted">Crear, editar y eliminar clientes</small>
-            </a>
+        <!-- Catálogo de Clientes -->
+        <div class="col-lg-6">
+          <div class="card shadow h-100 border-0">
+            <div class="card-header bg-dark text-white">
+              <h5 class="card-title mb-0"><i class="bi bi-people"></i> Catálogo de Clientes</h5>
+            </div>
+            <div class="card-body">
+              <p class="text-muted mb-3">Gestiona los datos de clientes con información geográfica completa.</p>
+              <div class="d-grid gap-2">
+                <a href="{% url 'redeco_frontend:clientes_list' %}" class="btn btn-dark">
+                  <i class="bi bi-person-lines-fill"></i> Administrar Clientes
+                </a>
+                <a href="{% url 'redeco_frontend:clientes_create' %}" class="btn btn-outline-dark">
+                  <i class="bi bi-person-plus"></i> Agregar Cliente
+                </a>
+              </div>
+            </div>
           </div>
         </div>
+
+        <!-- REUNE Consultas -->
+        <div class="col-lg-12">
+          <div class="card shadow border-0">
+            <div class="card-header bg-secondary text-white">
+              <h5 class="card-title mb-0"><i class="bi bi-send"></i> Sistema REUNE</h5>
+            </div>
+            <div class="card-body">
+              <p class="text-muted mb-3">Envía consultas generales al sistema REUNE de CONDUSEF.</p>
+              <div class="d-grid">
+                <a href="{% url 'redeco_frontend:reune_consultas' %}" class="btn btn-secondary btn-lg">
+                  <i class="bi bi-arrow-up-circle"></i> Enviar Consultas REUNE
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
-      <!-- REUNE Section -->
-      <div class="card shadow-sm mb-5 border-primary">
+      <!-- Catálogos Section -->
+      <div class="card shadow mb-4 border-0">
         <div class="card-header bg-primary text-white">
-          <h5 class="card-title mb-0">Envío a REUNE</h5>
+          <h5 class="card-title mb-0"><i class="bi bi-tags"></i> Catálogos del Sistema</h5>
         </div>
-        <div class="card-body">
-          <p class="text-muted mb-4">Envía y gestiona consultas al sistema REUNE.</p>
+        <div class="card-body bg-light">
+          <p class="text-muted mb-4">Consulta todos los catálogos disponibles del sistema REDECO</p>
           
-          <div class="list-group">
-            <a href="{% url 'redeco_frontend:reune_consultas' %}" class="list-group-item list-group-item-action list-group-item-primary">
-              <div class="fw-bold">Enviar Consultas Generales</div>
-              <small class="text-muted">Formulario de envío de consultas</small>
-            </a>
-            <a href="{% url 'redeco_frontend:reune_consultar_folios' %}" class="list-group-item list-group-item-action list-group-item-primary">
-              <div class="fw-bold">Consultar Folios</div>
-              <small class="text-muted">Ver folios enviados (total y por página)</small>
-            </a>
-            <a href="{% url 'redeco_frontend:reune_eliminar_folio' %}" class="list-group-item list-group-item-action list-group-item-primary">
-              <div class="fw-bold">Eliminar Folio</div>
-              <small class="text-muted">Eliminar folios específicos</small>
-            </a>
+          <!-- Catálogos Protegidos -->
+          <div class="mb-4">
+            <h6 class="text-primary fw-bold mb-3"><i class="bi bi-lock"></i> Catálogos Protegidos</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <a href="{% url 'redeco_frontend:catalogs_productos' %}" class="btn btn-outline-primary w-100 text-start">
+                  <i class="bi bi-box"></i> Productos Financieros
+                </a>
+              </div>
+              <div class="col-md-6">
+                <a href="{% url 'redeco_frontend:catalogs_causas' %}" class="btn btn-outline-primary w-100 text-start">
+                  <i class="bi bi-exclamation-circle"></i> Causas de Quejas
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Catálogos Generales -->
+          <div class="mb-4">
+            <h6 class="text-dark fw-bold mb-3"><i class="bi bi-list-check"></i> Catálogos Generales</h6>
+            <div class="row g-3">
+              <div class="col-md-4 col-sm-6">
+                <a href="{% url 'redeco_frontend:catalogs_medios' %}" class="btn btn-outline-secondary w-100 text-start">
+                  <i class="bi bi-envelope"></i> Medios
+                </a>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <a href="{% url 'redeco_frontend:catalogs_niveles_atencion' %}" class="btn btn-outline-secondary w-100 text-start">
+                  <i class="bi bi-layers"></i> Niveles de Atención
+                </a>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <a href="{% url 'redeco_frontend:catalogs_estados' %}" class="btn btn-outline-secondary w-100 text-start">
+                  <i class="bi bi-map"></i> Estados
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Catálogos Geográficos -->
+          <div>
+            <h6 class="text-secondary fw-bold mb-3"><i class="bi bi-geo-alt"></i> Catálogos Geográficos</h6>
+            <div class="row g-3">
+              <div class="col-md-4 col-sm-6">
+                <a href="{% url 'redeco_frontend:catalogs_codigos_postales' %}" class="btn btn-outline-dark w-100 text-start">
+                  <i class="bi bi-mailbox"></i> Códigos Postales
+                </a>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <a href="{% url 'redeco_frontend:catalogs_municipios' %}" class="btn btn-outline-dark w-100 text-start">
+                  <i class="bi bi-building"></i> Municipios
+                </a>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <a href="{% url 'redeco_frontend:catalogs_colonias' %}" class="btn btn-outline-dark w-100 text-start">
+                  <i class="bi bi-house"></i> Colonias
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      {% else %}
+      
+      <!-- Public Catalogs - Show when not authenticated -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="bi bi-unlock"></i> Catálogos Públicos</h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-4">Estos catálogos están disponibles sin necesidad de autenticación.</p>
+          <div class="row g-2">
+            <div class="col-md-3 col-sm-6">
+              <a href="{% url 'redeco_frontend:catalogs_medios' %}" class="btn btn-outline-primary btn-sm w-100">
+                Medios de Recepción
+              </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <a href="{% url 'redeco_frontend:catalogs_niveles_atencion' %}" class="btn btn-outline-primary btn-sm w-100">
+                Niveles de Atención
+              </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <a href="{% url 'redeco_frontend:catalogs_estados' %}" class="btn btn-outline-primary btn-sm w-100">
+                Estados
+              </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <a href="{% url 'redeco_frontend:catalogs_codigos_postales' %}" class="btn btn-outline-primary btn-sm w-100">
+                Códigos Postales
+              </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <a href="{% url 'redeco_frontend:catalogs_municipios' %}" class="btn btn-outline-primary btn-sm w-100">
+                Municipios
+              </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <a href="{% url 'redeco_frontend:catalogs_colonias' %}" class="btn btn-outline-primary btn-sm w-100">
+                Colonias
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {% endif %}
 
       <!-- Footer Info -->
-      <div class="alert alert-info text-center py-3">
-        <small class="text-muted">Sistema de gestión de catálogos REDECO • CONDUSEF 2025</small>
+      <div class="text-center py-3 mt-4">
+        <small class="text-muted">
+          <i class="bi bi-shield-check"></i> Sistema de gestión REDECO • CONDUSEF 2025
+        </small>
       </div>
     </div>
   </div>

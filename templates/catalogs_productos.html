@@ -16,11 +16,7 @@
             </div>
             {% endif %}
 
-            {% if not token %}
-            <div class="alert alert-warning" role="alert">
-                <strong>Acceso Restringido:</strong> Este catálogo requiere autenticación. Por favor, genera un token en la página principal para acceder.
-            </div>
-            {% elif data %}
+            {% if data %}
             <!-- Display products table -->
             {% if data.products %}
             <div class="table-responsive">
@@ -29,15 +25,13 @@
                         <tr>
                             <th>ID Producto</th>
                             <th>Producto</th>
-                            <th>Institución</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for producto in data.products %}
                         <tr>
-                            <td><code>{{ producto.productId }}</code></td>
-                            <td>{{ producto.product }}</td>
-                            <td>{{ producto.institucion }}</td>
+                            <td><code>{{ producto.productoId }}</code></td>
+                            <td>{{ producto.productoDsc }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -49,6 +43,10 @@
                 Los datos se cargaron correctamente. Haz clic en "Ver Response Crudo (JSON)" para visualizar la estructura completa.
             </div>
             {% endif %}
+            {% else %}
+            <div class="alert alert-info">
+                No hay productos disponibles en este momento.
+            </div>
             {% endif %}
 
             <a href="{% url 'redeco_frontend:index' %}" class="btn btn-primary mt-3">Volver al inicio</a>

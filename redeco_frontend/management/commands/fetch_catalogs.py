@@ -338,15 +338,15 @@ class Command(BaseCommand):
                     continue
                 
                 # Buscar los campos con diferentes nombres posibles
-                producto_id = producto.get('product') or producto.get('producto_id') or producto.get('codigo')
-                producto_dsc = producto.get('description') or producto.get('descripcion') or producto.get('nombre')
+                producto_id = producto.get('productId') or producto.get('productoId') or producto.get('producto_id') or producto.get('codigo')
+                producto_dsc = producto.get('product') or producto.get('producto') or producto.get('description') or producto.get('descripcion') or producto.get('productoDsc') or producto.get('nombre')
                 
                 if not producto_id or not producto_dsc:
                     self.stdout.write(self.style.WARNING(f'  Skipping invalid producto: {producto}'))
                     continue
                 
-                # Limitar producto_id a 12 caracteres
-                producto_id_str = str(producto_id)[:12]
+                # Limitar producto_id a 50 caracteres
+                producto_id_str = str(producto_id)[:50]
                 
                 obj, created = Producto.objects.update_or_create(
                     producto_id=producto_id_str,

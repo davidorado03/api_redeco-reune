@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+	<div class="col-md-12">
+		<div class="d-flex justify-content-between align-items-center mb-3">
+			<h4><i class="bi bi-clock-history"></i> Historial de Envíos de Quejas</h4>
+			<a href="{% url 'redeco_frontend:quejas_list' %}" class="btn btn-primary">
+				<i class="bi bi-arrow-left"></i> Volver a Quejas
+			</a>
+		</div>
+
+		<div class="card">
+			<div class="card-header">
+				<strong><i class="bi bi-list-ul"></i> Envíos Realizados ({{ envios.count }})</strong>
+			</div>
+			<div class="card-body">
+				{% if envios %}
+				<div class="table-responsive">
+					<table class="table table-striped table-hover">
+						<thead class="table-dark">
+							<tr>
+								<th style="width: 20%;">Nombre Envío</th>
+								<th style="width: 15%;">Fecha</th>
+								<th style="width: 10%;">Total</th>
+								<th style="width: 10%;">Exitosas</th>
+								<th style="width: 10%;">Fallidas</th>
+								<th style="width: 15%;">Estado</th>
+								<th style="width: 20%;">Acciones</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for envio in envios %}
+							<tr>
+								<td><code>{{ envio.nombre_envio }}</code></td>
+								<td>{{ envio.fecha_envio|date:"d/m/Y H:i" }}</td>
+								<td>{{ envio.total_quejas }}</td>
+								<td><span class="badge bg-success">{{ envio.quejas_exitosas }}</span></td>
+								<td><span class="badge bg-danger">{{ envio.quejas_fallidas }}</span></td>
+								<td>
+									{% if envio.estado == "COMPLETADO" %}
+									<span class="badge bg-success">{{ envio.estado }}</span>
+									{% elif envio.estado == "FALLIDO" %}
+									<span class="badge bg-danger">{{ envio.estado }}</span>
+									{% elif envio.estado == "EN_PROGRESO" %}
+									<span class="badge bg-info">{{ envio.estado }}</span>
+									{% else %}
+									<span class="badge bg-secondary">{{ envio.estado }}</span>
+									{% endif %}
+								</td>
+								<td>
+									<a href="{% url 'redeco_frontend:envio_detail' envio.id %}" 
+									   class="btn btn-sm btn-info" title="Ver Detalle">
+										<i class="bi bi-eye"></i> Ver Detalles
+									</a>
+								</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				{% else %}
+				<div class="alert alert-info">
+					<i class="bi bi-info-circle"></i> No hay envíos registrados aún.
+				</div>
+				{% endif %}
+			</div>
+		</div>
+
+		<hr>
+		<a href="{% url 'redeco_frontend:quejas_list' %}" class="btn btn-secondary">
+			<i class="bi bi-arrow-left-circle"></i> Volver a Quejas
+		</a>
+	</div>
+</div>
+{% endblock %}

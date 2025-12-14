@@ -1,8 +1,33 @@
 from django.contrib import admin
 from .models import (
-    Cliente, Estado, MedioRecepcion, NivelAtencion, 
-    Producto, Causa, CodigoPostal, Municipio, Colonia
+    APIToken, Cliente, Estado, MedioRecepcion, NivelAtencion, 
+    Producto, Causa, CodigoPostal, Municipio, Colonia, Queja,
+    EnvioQueja, DetalleEnvioQueja, ConfiguracionInstitucion
 )
+
+
+@admin.register(APIToken)
+class APITokenAdmin(admin.ModelAdmin):
+    list_display = ['username', 'created_at', 'updated_at']
+    search_fields = ['username']
+    readonly_fields = ['created_at', 'updated_at']
+
+
+@admin.register(Queja)
+class QuejaAdmin(admin.ModelAdmin):
+    list_display = ['folio', 'quejas_denominacion', 'num_mes', 'created_at', 'sent_to_api']
+    list_filter = ['sent_to_api', 'num_mes', 'num_trimestre', 'pori']
+    search_fields = ['folio', 'quejas_denominacion', 'quejas_folio_atencion']
+    readonly_fields = ['folio', 'created_at']
+    ordering = ['-created_at']
+
+
+@admin.register(ConfiguracionInstitucion)
+class ConfiguracionInstitucionAdmin(admin.ModelAdmin):
+    list_display = ['institucion_clave', 'sector', 'activo', 'updated_at']
+    list_filter = ['activo']
+    search_fields = ['institucion_clave', 'sector']
+    readonly_fields = ['created_at', 'updated_at']
 
 
 @admin.register(Cliente)
@@ -59,6 +84,24 @@ class MunicipioAdmin(admin.ModelAdmin):
 
 @admin.register(Colonia)
 class ColoniaAdmin(admin.ModelAdmin):
-    list_display = ['colonia_id', 'colonia_nombre', 'cp', 'municipio']
+    list_display = ['colonia_id', 'colonia_nombre', 'cp', 'municipio', 'tipo_localidad']
     search_fields = ['colonia_nombre', 'cp']
-    list_filter = ['cp']
+    list_filter = ['cp', 'tipo_localidad']
+
+
+@admin.register(EnvioQueja)
+class EnvioQuejaAdmin(admin.ModelAdmin):
+    list_display = ['nombre_envio', 'fecha_envio', 'total_quejas', 'quejas_exitosas', 'quejas_fallidas', 'estado']
+    list_filter = ['estado', 'fecha_envio']
+    search_fields = ['nombre_envio', 'descripcion']
+    readonly_fields = ['nombre_envio', 'fecha_envio', 'created_at', 'updated_at']
+    ordering = ['-fecha_envio']
+
+
+@admin.register(DetalleEnvioQueja)
+class DetalleEnvioQuejaAdmin(admin.ModelAdmin):
+    list_display = ['envio', 'queja', 'exitoso', 'created_at']
+    list_filter = ['exitoso', 'created_at']
+    search_fields = ['envio__nombre_envio', 'queja__folio']
+    readonly_fields = ['created_at']
+    ordering = ['-created_at']

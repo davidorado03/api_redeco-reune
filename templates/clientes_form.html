@@ -31,24 +31,19 @@
                     data-colonia-id="{% if edit_mode %}{{ cliente.colonia_id }}{% endif %}"
                     data-codigo-postal="{% if edit_mode %}{{ cliente.codigo_postal }}{% endif %}">
 					{% csrf_token %}
+					
+					<!-- Nombre completo en una línea -->
 					<div class="row">
-						<!-- Datos principales -->
-						<div class="col-md-6 mb-3">
+						<div class="col-md-12 mb-3">
 							<label class="form-label">Nombre del cliente <span class="text-danger">*</span></label>
 							<input type="text" name="nombre" class="form-control" 
 								value="{% if edit_mode %}{{ cliente.nombre }}{% else %}{{ form.nombre }}{% endif %}" 
 								required maxlength="255" />
 						</div>
+					</div>
 
-						<div class="col-md-6 mb-3">
-							<label class="form-label">RFC <span class="text-danger">*</span></label>
-							<input type="text" name="rfc" class="form-control" 
-								value="{% if edit_mode %}{{ cliente.rfc }}{% else %}{{ form.rfc }}{% endif %}" 
-								required maxlength="13" pattern="[A-Z&Ñ]{3,4}[0-9]{6}[A-Z0-9]{3}" 
-								style="text-transform:uppercase;" />
-							<small class="form-text text-muted">Formato: XAXX010101000 (12-13 caracteres)</small>
-						</div>
-
+					<!-- Tipo de persona y RFC -->
+					<div class="row">
 						<div class="col-md-6 mb-3">
 							<label class="form-label">Tipo de persona <span class="text-danger">*</span></label>
 							<select name="tipo_persona" id="tipo_persona" class="form-control" required>
@@ -58,7 +53,18 @@
 							</select>
 						</div>
 
-						<!-- Datos geográficos -->
+						<div class="col-md-6 mb-3">
+							<label class="form-label">RFC <span class="text-danger">*</span></label>
+							<input type="text" name="rfc" id="rfc_input" class="form-control" 
+								value="{% if edit_mode %}{{ cliente.rfc }}{% else %}{{ form.rfc }}{% endif %}" 
+								required maxlength="13" 
+								style="text-transform:uppercase;" />
+							<small class="form-text text-muted" id="rfc_help">Seleccione tipo de persona primero</small>
+						</div>
+					</div>
+
+					<!-- Datos geográficos: Estado y CP -->
+					<div class="row">
 						<div class="col-md-6 mb-3">
 							<label class="form-label">Estado <span class="text-danger">*</span></label>
 							<select id="estado_select" name="estado_id" class="form-control" required>
@@ -106,7 +112,10 @@
 								value="{% if edit_mode %}{{ cliente.codigo_postal }}{% else %}{{ form.codigo_postal }}{% endif %}" 
 								required maxlength="5" pattern="[0-9]{5}" />
 						</div>
+					</div>
 
+					<!-- Municipio y Colonia -->
+					<div class="row">
 						<div class="col-md-6 mb-3">
 							<label class="form-label">Municipio</label>
 							<select id="municipio_select" name="municipio_id" class="form-control" disabled>
@@ -124,15 +133,26 @@
 							<input type="hidden" name="colonia_nombre" id="colonia_nombre" 
 								value="{% if edit_mode %}{{ cliente.colonia_nombre }}{% else %}{{ form.colonia_nombre }}{% endif %}" />
 						</div>
+					</div>
 
-						<div class="col-md-6 mb-3">
+					<!-- Localidad -->
+					<div class="row">
+						<div class="col-md-12 mb-3">
 							<label class="form-label">Localidad</label>
-							<input type="text" name="localidad" class="form-control" 
-								value="{% if edit_mode %}{{ cliente.localidad }}{% else %}{{ form.localidad }}{% endif %}" 
-								maxlength="8" />
+							<input type="text" id="localidad_display" class="form-control" 
+								value="{% if edit_mode %}{{ cliente.localidad_nombre }}{% else %}{{ form.localidad_nombre }}{% endif %}" 
+								readonly 
+								placeholder="Se autocompleta al seleccionar colonia" />
+							<input type="hidden" name="localidad" id="localidad_input" 
+								value="{% if edit_mode %}{{ cliente.localidad }}{% else %}{{ form.localidad }}{% endif %}" />
+							<input type="hidden" name="localidad_nombre" id="localidad_nombre" 
+								value="{% if edit_mode %}{{ cliente.localidad_nombre }}{% else %}{{ form.localidad_nombre }}{% endif %}" />
+							<small class="form-text text-muted">Se autocompleta desde la API de colonias</small>
 						</div>
+					</div>
 
-						<!-- Campos solo para persona física -->
+					<!-- Campos solo para persona física -->
+					<div class="row" id="campos_persona_fisica">
 						<div class="col-md-6 mb-3" id="sexo_field">
 							<label class="form-label">Sexo</label>
 							<select name="sexo" class="form-control">
@@ -146,8 +166,8 @@
 						<div class="col-md-6 mb-3" id="edad_field">
 							<label class="form-label">Edad</label>
 							<input type="number" name="edad" class="form-control" 
-                                value="{% if edit_mode %}{{ cliente.edad }}{% else %}{{ form.edad }}{% endif %}" 
-                                min="0" max="999" />
+								value="{% if edit_mode %}{{ cliente.edad }}{% else %}{{ form.edad }}{% endif %}" 
+								min="0" max="999" />
 							<small class="form-text text-muted">Solo para persona física (máx. 3 dígitos)</small>
 						</div>
 					</div>
@@ -188,31 +208,99 @@ function confirmarCancelacion() {
 	const tipoPersonaSelect = document.getElementById('tipo_persona');
 	const sexoField = document.getElementById('sexo_field');
 	const edadField = document.getElementById('edad_field');
-	
-	// Guardar nombre del estado seleccionado
-	estadoSelect.addEventListener('change', function() {
-		const selectedOption = this.options[this.selectedIndex];
-		document.getElementById('estado_nombre').value = selectedOption.getAttribute('data-nombre') || '';
-	});
-	
-	// Mostrar/ocultar campos según tipo de persona
-	function togglePersonaFields() {
-		const tipoPersona = tipoPersonaSelect.value;
-		if (tipoPersona === '2') {
-			// Persona Moral - ocultar sexo y edad
-			sexoField.style.display = 'none';
-			edadField.style.display = 'none';
-			document.querySelector('select[name="sexo"]').value = '';
-			document.querySelector('input[name="edad"]').value = '';
-		} else {
-			// Persona Física - mostrar sexo y edad
-			sexoField.style.display = 'block';
-			edadField.style.display = 'block';
-		}
-	}
-	
-	tipoPersonaSelect.addEventListener('change', togglePersonaFields);
-	togglePersonaFields(); // Ejecutar al cargar
+    const rfcInput = document.getElementById('rfc_input');
+    const rfcHelp = document.getElementById('rfc_help');
+    
+    // Guardar nombre del estado seleccionado
+    estadoSelect.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        document.getElementById('estado_nombre').value = selectedOption.getAttribute('data-nombre') || '';
+    });
+    
+    // Validaciones de RFC según tipo de persona
+    function updateRfcValidation() {
+        const tipoPersona = tipoPersonaSelect.value;
+        if (tipoPersona === '1') {
+            // Persona Física: 13 caracteres (XXXX000000XXX)
+            rfcInput.setAttribute('pattern', '[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{3}');
+            rfcInput.setAttribute('minlength', '13');
+            rfcInput.setAttribute('maxlength', '13');
+            rfcHelp.textContent = 'Persona Física: 13 caracteres (ej. XAXX010101000)';
+        } else if (tipoPersona === '2') {
+            // Persona Moral: 12 caracteres (XXX000000XXX)
+            rfcInput.setAttribute('pattern', '[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}');
+            rfcInput.setAttribute('minlength', '12');
+            rfcInput.setAttribute('maxlength', '12');
+            rfcHelp.textContent = 'Persona Moral: 12 caracteres (ej. XXX010101000)';
+        } else {
+            rfcInput.removeAttribute('pattern');
+            rfcInput.setAttribute('maxlength', '13');
+            rfcHelp.textContent = 'Seleccione tipo de persona primero';
+        }
+    }
+    
+    tipoPersonaSelect.addEventListener('change', updateRfcValidation);
+    
+    // Validar RFC en tiempo real
+    rfcInput.addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
+        const tipoPersona = tipoPersonaSelect.value;
+        const rfcValue = this.value;
+        
+        if (tipoPersona === '1' && rfcValue.length === 13) {
+            // Validar formato de persona física
+            const pattern = /^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{3}$/;
+            if (!pattern.test(rfcValue)) {
+                this.setCustomValidity('RFC de Persona Física inválido. Formato: 4 letras + 6 números + 3 alfanuméricos');
+            } else {
+                this.setCustomValidity('');
+            }
+        } else if (tipoPersona === '2' && rfcValue.length === 12) {
+            // Validar formato de persona moral
+            const pattern = /^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}$/;
+            if (!pattern.test(rfcValue)) {
+                this.setCustomValidity('RFC de Persona Moral inválido. Formato: 3 letras + 6 números + 3 alfanuméricos');
+            } else {
+                this.setCustomValidity('');
+            }
+        } else if (tipoPersona) {
+            const expectedLength = tipoPersona === '1' ? 13 : 12;
+            if (rfcValue.length > 0 && rfcValue.length !== expectedLength) {
+                this.setCustomValidity(`El RFC debe tener exactamente ${expectedLength} caracteres`);
+            } else {
+                this.setCustomValidity('');
+            }
+        }
+    });
+    
+    // Inicializar validación si hay tipo de persona seleccionado
+    if (editMode || tipoPersonaSelect.value) {
+        updateRfcValidation();
+    }
+    
+    // Mostrar/ocultar campos según tipo de persona
+    function togglePersonaFields() {
+        const tipoPersona = tipoPersonaSelect.value;
+        const camposPersonaFisica = document.getElementById('campos_persona_fisica');
+        
+        if (tipoPersona === '2') {
+            // Persona Moral - ocultar toda la fila de campos de persona física
+            camposPersonaFisica.style.display = 'none';
+            document.querySelector('select[name="sexo"]').value = '';
+            document.querySelector('input[name="edad"]').value = '';
+        } else {
+            // Persona Física - mostrar campos
+            camposPersonaFisica.style.display = 'flex';
+        }
+    }
+    
+    tipoPersonaSelect.addEventListener('change', function() {
+        updateRfcValidation();
+        togglePersonaFields();
+    });
+    
+    // Ejecutar al cargar
+    togglePersonaFields();
 	
 	// Cargar municipios y colonias cuando se ingresa un CP válido
 	cpInput.addEventListener('input', function() {
@@ -279,12 +367,27 @@ function confirmarCancelacion() {
 			
 			let colonias = data.colonias || data || [];
 			
+			// Store full colonia data for later use (including tipoLocalidadId)
+			window.coloniasData = {};
+			
 			colonias.forEach(col => {
 				const option = document.createElement('option');
 				const text = col.colonia || col.nombre || col.name || '';
-				option.value = col.coloniaId || col.colonia_id || col.id || '';
+				const coloniaId = col.coloniaId || col.colonia_id || col.id || '';
+				const localidadId = col.tipoLocalidadId || col.tipo_localidad_id || '';
+				
+				option.value = coloniaId;
 				option.textContent = text;
 				option.setAttribute('data-nombre', text);
+				option.setAttribute('data-localidad-id', localidadId);
+				
+				// Store full data for this colonia
+				window.coloniasData[coloniaId] = {
+					nombre: text,
+					localidadId: localidadId,
+					localidadNombre: col.tipoLocalidad || col.tipo_localidad || ''
+				};
+				
 				coloniaSelect.appendChild(option);
 			});
 			
@@ -292,6 +395,7 @@ function confirmarCancelacion() {
 			
 			if (editMode && editData.coloniaId) {
 				coloniaSelect.value = editData.coloniaId;
+				coloniaSelect.dispatchEvent(new Event('change'));
 			}
 		} catch (error) {
 			console.error('Error cargando colonias:', error);
@@ -307,7 +411,35 @@ function confirmarCancelacion() {
 	
 	coloniaSelect.addEventListener('change', function() {
 		const selectedOption = this.options[this.selectedIndex];
+		const coloniaId = this.value;
+		
+		// Update colonia nombre
 		document.getElementById('colonia_nombre').value = selectedOption.getAttribute('data-nombre') || '';
+		
+		// Auto-populate localidad from colonia data
+		const localidadInput = document.getElementById('localidad_input');
+		const localidadDisplay = document.getElementById('localidad_display');
+		const localidadNombreInput = document.getElementById('localidad_nombre');
+		if (coloniaId && window.coloniasData && window.coloniasData[coloniaId]) {
+			const localidadId = window.coloniasData[coloniaId].localidadId;
+			const localidadNombre = window.coloniasData[coloniaId].localidadNombre;
+			if (localidadId) {
+				localidadInput.value = localidadId;
+				localidadNombreInput.value = localidadNombre || '';
+				localidadDisplay.value = localidadNombre || localidadId;
+				localidadDisplay.style.backgroundColor = '#e7f3ff';
+			} else {
+				localidadInput.value = '';
+				localidadNombreInput.value = '';
+				localidadDisplay.value = '';
+				localidadDisplay.style.backgroundColor = '';
+			}
+		} else {
+			localidadInput.value = '';
+			localidadNombreInput.value = '';
+			localidadDisplay.value = '';
+			localidadDisplay.style.backgroundColor = '';
+		}
 	});
 	
 	// Si estamos en modo edición y hay CP, cargar datos

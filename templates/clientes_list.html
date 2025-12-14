@@ -133,6 +133,7 @@
 								<th>CP</th>
 								<th>Municipio</th>
 								<th>Colonia</th>
+								<th>Localidad</th>
 								<th>Sexo</th>
 								<th>Edad</th>
 								<th>Acciones</th>
@@ -155,6 +156,7 @@
 								<td>{{ cliente.codigo_postal }}</td>
 								<td>{{ cliente.municipio_nombre|default:cliente.municipio_id|default:'-' }}</td>
 								<td>{{ cliente.colonia_nombre|default:cliente.colonia_id|default:'-' }}</td>
+								<td>{{ cliente.localidad_nombre|default:cliente.localidad|default:'-' }}</td>
 								<td>{{ cliente.sexo|default:'-' }}</td>
 								<td>{{ cliente.edad|default:'-' }}</td>
 								<td>
